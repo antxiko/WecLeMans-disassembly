@@ -1,0 +1,848 @@
+# WEC Le Mans: lo escrito a mano. L etiqueta, = comentarios seguidos desde una direccion, C un comentario, D datos, B cabecera, F anchura de fila
+B 0x003B =====  Arranque, menu y texto que corre  =====
+L 0x0038 vector_int La interrupcion del Z80: la BIOS no esta, aqui hay RAM
+L 0x003B arranca Copia las tablas a 0xE100 y empieza
+= 0x003B el juego entero va casi siempre sin interrupciones|las letras, las montanias y las tablas de perspectiva|a la RAM alta, por encima de la pila|copia 3.072 bytes: lo que pasa de 0xECFF se pisa luego|0xBB08-0xC707 a 0xE100-0xECFF
+L 0x0047 otra_vez Menu, carrera, records, y otra vez al menu
+= 0x0047 la pila, desde 0xDFFF hacia abajo|el menu, hasta que se elige empezar|calla la musica del menu|la carrera, hasta que se acaba el tiempo o se gana|los records
+L 0x0058 menu Dibuja el menu y espera
+= 0x0058 las teclas y el texto que corre usan esta pagina||255 bytes mas||256 bytes a cero
+C 0x0093 la musica 0, la del menu
+L 0x0099 vuelta_del_menu Una vuelta: el azar, el texto, los mandos y las teclas
+= 0x0099 el texto ha llegado al final?||no|ensenia la tabla de records|hasta que se pulsa o pasa el rato|y repite el menu desde cero
+= 0x00A8 el azar corre mientras se espera, asi cada partida es distinta|el texto de abajo|el mando que este elegido|el boton de cambio|si, a correr|fila 0 del teclado: del 0 al 7||bit 0, la tecla 0|la 0 empieza la partida|quedan las teclas 1, 2 y 3|ninguna pulsada?|y otra vuelta|C sera el numero de la tecla
+= 0x00C4 una mas|esta tecla?|no, la siguiente||es la 3, definir teclas?|si; vuelve con el teclado elegido|lo elegido|x 2, son palabras|las rutinas de leer los mandos|suma A a HL|byte bajo||byte alto|cambia el jp de 0x2046|resalta la opcion elegida|sigue en el menu
+L 0x00E4 llena_vram BC bytes iguales, los que diga A
+= 0x00E4 lo aparta: hace falta A para la cuenta|el byte que se repite||uno menos||queda alguno?||
+L 0x00EE pinta_opciones Las cuatro lineas del menu, con la elegida en negro sobre amarillo
+= 0x00EE cuatro lineas|los textos||
+= 0x00F7 cuatro menos las que faltan: su numero||es la elegida?|amarillo sobre negro||la elegida, negro sobre amarillo
+C 0x0104 escribe el texto; HL queda en el siguiente
+L 0x010A corre_texto El texto de abajo, un punto a la izquierda
+C 0x010E espera al cuadro siguiente
+= 0x0111 un punto|y otro: corre dos por cuadro|la ultima linea de letras de la pantalla
+L 0x0124 vuelca_linea Los 256 bytes de la linea, a la VRAM
+= 0x0124 un byte, y B uno menos|tiempo para el VDP|hasta los 256
+L 0x012F un_punto Gira las ocho filas de la linea un punto a la izquierda
+= 0x012F la columna 31, mas la letra que esta por entrar|ocho filas de puntos|||32 columnas
+= 0x0138 un punto a la izquierda; el que sale, al acarreo|guarda el acarreo||la columna anterior esta 8 bytes antes||recupera el acarreo||||
+= 0x0147 cuenta los puntos corridos||||cada ocho entra otra letra
+= 0x0150 esperando al final del texto?|||no|uno menos||se ha acabado la espera|al menu le toca ensenar los records
+C 0x015F mientras, entran espacios
+= 0x0163 la letra que toca||0xFF: se acabo el texto||vuelve al principio||40 espacios de espera||
+L 0x0180 espera_cuadro Hasta que llega la interrupcion del VDP
+= 0x0180 la guarda: aqui se cuenta con A|tiene que poder llegar|la interrupcion la pone a 0xFF|||||
+L 0x018E define_teclas Pide las cinco teclas y las guarda en 0x20BA
+C 0x018E espera a que se suelte el 3
+C 0x0191 alguna tecla?
+C 0x019E el rotulo, y despues los cinco nombres
+= 0x01A4 izquierda, derecha, freno, gas y cambio|fila y bit de cada una
+= 0x01AA verde claro sobre negro||ENTER KEY FOR, y lo que toque
+= 0x01B2 que el texto no se pare|una tecla|todavia no
+C 0x01BD hasta que la suelte
+= 0x01C4 borra las letras|queda elegido el teclado|
+L 0x01CA borra_centro El tercio de en medio de la pantalla y parte de otro
+L 0x01E3 llena_de_ceros BC ceros a la VRAM
+D 0x01EC 0x020C borrado_suelto Codigo que nadie llama: borraria 32 bytes desde HL + 1 hacia atras metiendolos en la pila
+L 0x020C guarda_tecla Si hay una pulsada, su fila y su bit, en IX
+= 0x020C B lleva las que faltan|nueve filas, de la 8 a la 0
+= 0x020F lee la fila C|ninguna?|hay una|la fila anterior||||
+= 0x021D la fila|el bit, a cero|||||avisa: hay tecla
+L 0x022A dibuja_titulo Descomprime WEC LE MANS a la parte de arriba
+= 0x022A pantalla en blanco||sin repeticion a medias|la imagen, comprimida||desde el principio de la VRAM|64 lineas
+= 0x0239 columna 0 de esta linea|
+= 0x023B el byte siguiente de la imagen|su sitio en la VRAM||la casilla de la derecha esta 8 bytes mas alla|||hasta la 32|||una linea mas abajo||los colores|256 casillas|
+= 0x0258 un color para toda la casilla|de los del Spectrum a los del MSX|las ocho lineas iguales||
+L 0x0264 ocho_iguales Ocho veces A a la VRAM: el color de una casilla
+L 0x026F color_del_spectrum Pasa el atributo de un Spectrum a un color del MSX
+= 0x026F ||los tres bits bajos: la tinta|los ocho colores del MSX|||a la mitad alta||||lo mete en el or de 0x028E||los tres bits de en medio: el papel|||||||junta los dos|
+D 0x0292 0x029A colores_msx Que color del MSX hace de cada uno de los ocho del Spectrum: negro, azul, rojo, magenta, verde, cian, amarillo y blanco
+L 0x029A pantalla_del_mapa El circuito, con la vuelta y la distancia
+C 0x02A0 aqui las repeticiones van marcadas con 0xFF
+C 0x02A5 los nombres de las casillas, a 0xF000
+C 0x02C2 los dibujos del mapa, en vez de las letras
+C 0x02D1 32 columnas
+= 0x02D3 el color de esta casilla|||el color para la rutina de las letras|su dibujo|la rutina de las letras resta 32||pinta la casilla
+C 0x02E7 256 columnas ya son otra linea de letras
+= 0x02F7 vuelve a las letras|||y a la marca de repeticion de antes|ARRIVAL DISTANCE|la primera linea|LAP|||las vueltas, de momento a cero|
+L 0x0316 descomprime 768 bytes a HL
+L 0x0324 byte_descomprimido El byte siguiente: suelto, o el repetido que toque
+= 0x0324 el puntero y la cuenta van en los otros registros|queda algo por repetir?||si|un byte|||no es la marca|el que se repite||cuantas veces; 0 son 256|
+= 0x0333 el repetido|una menos
+L 0x0337 borra_pantalla Puntos y colores, a cero
+C 0x033A los colores
+C 0x0343 los puntos
+L 0x034D seis_mil_ceros 6.144 ceros a la VRAM
+C 0x034F los tres tercios
+L 0x035D azar Un numero al azar en A
+= 0x035D ||la semilla|256 veces la semilla|mas 253|||menos la semilla, dos veces|con lo que se lleva|||||y otra vez lo que se ha llevado
+= 0x0378 la semilla siguiente: 254 veces la de antes mas 253, modulo 65.537
+C 0x037B el byte bajo es el numero
+L 0x037F linea_de_abajo HL, de una linea de puntos de la VRAM a la de debajo
+= 0x037F otro byte de la casilla||era el octavo?|no|la fila de casillas de debajo|||
+B 0x038A =====  El marcador  =====
+L 0x038A pinta_marcador Todas las cifras de arriba
+= 0x038A negro sobre verde claro: el marcador solo cambia los puntos||TOP|SCORE|el tiempo de vuelta|la velocidad|el reloj|un punto en la pantalla||||blanco sobre azul
+L 0x03AF letra_sin_color Una letra, solo sus puntos
+= 0x03AF ||de X e Y a la casilla||||||||la tabla de nombres|||la letra 32 es la 0||||
+L 0x03D5 escribe_en Un texto con su X y su Y delante
+L 0x03D8 escribe Letras hasta la que lleva el bit 7
+L 0x03E4 rotulo_en Un texto en letras grandes, a la VRAM
+L 0x03E7 rotulo Letras grandes hasta la que lleva el bit 7
+L 0x03F3 rotulo_en_ram_en Un texto en letras grandes, a la pantalla que se prepara en 0xF000
+L 0x03F6 rotulo_en_ram Letras grandes hasta la que lleva el bit 7
+L 0x0402 prepara_pantalla La pantalla de la carrera: sprites, letras, nombres y colores
+C 0x0402 apaga la pantalla mientras
+= 0x0405 los dibujos de los sprites||las cifras del reloj|30 de 16 x 16
+C 0x0415 el borde, negro
+C 0x0419 los colores: las dos franjas de arriba
+C 0x041F blanco sobre cian: el cielo
+C 0x0427 negro sobre amarillo claro: el suelo
+C 0x043D las letras del marcador
+C 0x0440 las de 0xBB08
+C 0x044F la tabla de nombres de la carrera, 255 casillas
+C 0x0464 los colores del cielo, en 15 tramos
+= 0x046F |cuantos bytes||el color|||seguidos
+C 0x047C la columna 0 se tapa: ocho filas con la casilla 255
+C 0x0499 y su color, negro sobre negro
+C 0x04B7 la linea de color que separa el cielo del suelo, en el horizonte
+C 0x04CC el color de una casilla del marcador
+D 0x04D5 0x04F3 cielo Los colores del cielo de arriba abajo: color y cuantos bytes
+F 0x04D5 2
+L 0x04F3 pinta_velocidad SPEED: siete octavos de la velocidad
+= 0x04F3 su sitio|||A y E: la velocidad por 257||||entre 2||entre 4||entre 8|||un octavo menos|la parte entera: millas por hora|C contara las centenas
+C 0x0513 una centena menos
+C 0x051C a letra
+C 0x0522 las decenas
+C 0x052B y las unidades
+L 0x0536 pinta_tiempo_vuelta LAP: segundos y decimas
+= 0x0536 su sitio||la cifra de las centenas|||los segundos||||el punto decimal||las decimas
+L 0x0552 pinta_record TOP
+L 0x055D pinta_puntos SCORE
+L 0x0566 seis_cifras Tres bytes en BCD, del alto al bajo
+L 0x0571 dos_cifras Un byte en BCD
+L 0x0574 una_cifra La mitad baja de A
+L 0x057B cifra_alta La mitad alta de A
+L 0x0585 seis_cifras_color Lo mismo, con el color de 0x3BA6
+L 0x0590 dos_cifras_color Dos cifras con color
+L 0x0593 una_cifra_color La mitad baja de A, con color
+L 0x059A cifra_alta_color La mitad alta de A, con color
+L 0x05A4 corre_reloj Una decima menos, cuatro de cada cinco vueltas del bucle
+= 0x05A4 ||tras un choque el reloj se para||||a la quinta|si no, resta una||la quinta no se cuenta
+= 0x05B9 las decimas||una menos, en BCD||||los segundos|lo que se lleva|||los sprites de las cifras, en la RAM|a 112 de lado y 16 de alto||blanco|dos cifras grandes|||las decimas, pequenias|a la VRAM
+L 0x05E3 corre_vuelta Una decima mas al tiempo de vuelta, cuatro de cada cinco
+= 0x05E3 la misma cuenta del reloj|||las decimas|una mas|||||los segundos|||||las centenas
+L 0x0600 suma_puntos 60 puntos por cada tramo recorrido
+= 0x0600 ||solo al entrar en un tramo|||60 puntos, en BCD|||||||||||||a la pantalla|el record de ahora||sigue siendo mayor|la puntuacion pasa a ser el record
+L 0x0632 interrupcion La musica, y avisar de que ha pasado un cuadro
+C 0x0642 leer el estado del VDP apaga la peticion
+B 0x0650 =====  Las puertas de control  =====
+L 0x0650 mira_puerta Al pasar por la puerta da tiempo, y saca el rotulo
+= 0x0650 ||hay un rotulo puesto?||un cuadro menos||negro sobre cian otra vez: lo borra||un rival mas en la pista
+C 0x0663 una puerta mas
+= 0x0668 ||solo al entrar en un tramo||los objetos de la izquierda, en el tramo del coche|||||es la puerta?||las que se han pasado||la primera, la de salida, solo se cuenta|20 vueltas de rotulo||la musica 4||a las 3, 6 y 9 puertas se completa una vuelta||||||y a las 12, la carrera||en las demas, la musica 3
+= 0x069B ||las puertas ya pasadas|la duodecima vuelta a la salida: fin|si|la prorroga de esta puerta, en 0x070B||||||los segundos|en BCD, y lo que pase de 99 se pierde
+C 0x06B4 que rotulo toca
+= 0x06C9 no es la ultima: el rotulo
+C 0x06CB se ha acabado la carrera
+C 0x06D1 EXTENDED PLAY!
+C 0x06D7 blanco sobre cian: que se vea
+C 0x06DD el numero de la vuelta
+C 0x06E1 LAP, y el numero
+L 0x06F1 color_del_rotulo El color de las dos filas del rotulo
+D 0x070B 0x0716 prorrogas Segundos que da cada puerta, en BCD: 57, 49, 58, 55, 48, 54, 55, 48, 53, 54 y 47
+L 0x0716 preparate PREPARE TO START THE RACE, letra a letra
+= 0x0716 el rotulo, en los colores||amarillo claro sobre negro
+= 0x072B y en los puntos
+C 0x0737 hasta que ha salido la ultima
+C 0x0740 medio segundo mas
+L 0x0748 paso_del_preparate Cuatro cuadros, y otro paso de las letras
+C 0x074F la lista de esperas, debajo de la pantalla
+L 0x075C a_boxes DRIVER RETIRE TO THE PIT, letra a letra
+C 0x076B 128 cuadros para leerlo
+L 0x0773 paso_del_a_boxes Cinco cuadros, y otro paso de las letras
+L 0x0787 esperas_crecientes 253 bytes en 0xFE00: 3, 4, 5...
+L 0x0792 rotulo_que_sale Un paso del rotulo en el que cada letra gira hasta quedarse
+L 0x0795 letra_que_sale Una letra: la suya, o una de las que giran
+= 0x0795 lo que le falta||ya esta puesta|uno menos||acaba de ponerse|||es un espacio?||la I, que es estrecha, tiene sus propios dibujos de giro
+= 0x07AB |tres dibujos de giro
+= 0x07B2 los de la I, del 0x17 al 0x19
+= 0x07BF los de las demas, del 0x14 al 0x16
+C 0x07C6 sin la marca del final
+L 0x07D3 pon_xy El sitio donde se escribe, de dos bytes
+L 0x07DE letra_grande Una letra de 16 x 16, a la VRAM
+= 0x07DE es un espacio?||solo avanza
+C 0x07ED los dibujos de las letras grandes
+C 0x07F8 la I, que es estrecha?
+= 0x0804 y sus giros, tambien
+L 0x080F letra_grande_en_ram Una letra de 16 x 16, a la pantalla que se prepara
+B 0x083F =====  El recorrido hecho, pintado en el mapa  =====
+L 0x083F pinta_recorrido Vueltas enteras y casillas sueltas, una a una
+= 0x083F |||la distancia que se va sumando, a cero|el color de cada vuelta|hacia donde sigue el camino|la casilla de salida, en los colores
+= 0x0851 el color de esta vuelta|quedan vueltas enteras?|||una menos||68 casillas tiene una vuelta|||
+C 0x0868 las casillas de la vuelta que no se acabo
+C 0x0871 espera a que se pulse
+L 0x0875 pinta_casillas Tantas casillas como diga 0x8F49
+= 0x0875 ||se acabo|una menos||a una por cuadro
+C 0x0881 suma distancia y pinta la casilla
+= 0x0884 si solo ha sumado distancia, otra vez
+C 0x0886 hacia donde se va
+= 0x0889 bit 0|no|arriba
+= 0x088D bit 1|no|abajo
+= 0x0891 bit 2||
+C 0x0895 a la derecha, 8 bytes
+= 0x089A bit 3||a la izquierda
+L 0x08A3 pinta_casilla Una casilla del camino, del color de la vuelta
+= 0x08A3 la distancia, una decima mas|cada casilla son dos decimas||la impar no pinta|lee de la VRAM el color que tiene||negro sobre gris: es una puerta?|||a escribir||ocho lineas
+L 0x08C2 paso_del_camino El medio byte siguiente de las direcciones
+= 0x08C2 |0xFF: ha dado la vuelta entera|no|desde el principio||y con otro color|||una vuelta mas en el numero grande
+= 0x08D8 pares e impares||||la mitad alta|||||
+L 0x08EF suma_vuelta El numero de la vuelta, en el mapa
+C 0x08F4 su sitio
+= 0x08F7 |||a partir de cinco no cabe
+L 0x090F suma_distancia Una casilla mas: decimas y unidades
+= 0x0918 una decima mas, en BCD
+= 0x0928 rojo
+= 0x092D las decenas, solo si no son cero
+= 0x0936 las unidades
+C 0x0944 el punto decimal
+D 0x095D 0x0961 lee_mandos Las rutinas que leen la palanca y el teclado
+F 0x095D w2
+D 0x0961 0x0985 rotulos_marcador Textos que ya nadie lee, porque van fijos en la tabla de 0x8F50: TOP, SCORE, TIME, LAP=, SPEED y los tres trozos de MPH: X, Y y letras; la ultima, con el bit 7
+D 0x0985 0x0A0B rotulos_menu Las cuatro opciones y los nombres de las teclas
+D 0x0A0B 0x0A21 rotulos_puerta EXTENDED PLAY! y LAP, en el orden de las letras grandes
+D 0x0A21 0x0A47 rotulos_records FAR OUT PLAYERS y SCORE DISTANCE NAME
+D 0x0A47 0x0A95 rotulos_grandes PREPARE TO START THE RACE, ARRIVAL DISTANCE, LAP y DRIVER RETIRE TO THE PIT, en letras grandes
+D 0x0A95 0x0B8C creditos El texto que corre en el menu, acabado en 0xFF
+F 0x0A95 32
+D 0x0B8C 0x0BAF camino El camino del mapa, medio byte por casilla: 1 arriba, 2 abajo, 4 a la derecha y 8 a la izquierda
+D 0x08EB 0x08EF colores_de_vuelta El color del camino en cada vuelta: rojo oscuro, azul, amarillo y verde
+B 0x0BAF =====  Los records  =====
+L 0x0BAF records Si la puntuacion entra, pide las iniciales; ensenia la tabla
+= 0x0BAF la mete en su sitio||la direccion de las iniciales||a IX||si ha entrado, pide las iniciales
+L 0x0BBD espera_boton Hasta 256 cuadros, o hasta que se pulse el cambio
+L 0x0BCA pide_iniciales Tres letras, con la palanca
+= 0x0BCA que fila de la tabla|||su sitio en los colores|||160 bytes: 20 casillas
+C 0x0BD9 la fila entera, resaltada
+= 0x0BDF tres letras, y C empieza en la A|el color al reves|||||la casilla marcada|||
+= 0x0BF0 |cuatro cuadros por letra|||||bit 0: el cambio|la da por buena|gas|freno|a la derecha|no|la letra siguiente||28 simbolos||pasada la ultima, la primera
+= 0x0C12 izquierda|no|la anterior||antes de la primera, la ultima
+= 0x0C1B |de los colores a los puntos|||el 27 es el espacio||mas 65 da 32
+C 0x0C2E la A es la 65
+C 0x0C39 la letra siguiente
+C 0x0C3E esta ya no se marca
+C 0x0C4A y se marca la de al lado
+L 0x0C5F busca_puesto El primero de los diez que tenga menos puntos
+= 0x0C5F diez puestos|el primero
+= 0x0C64 |los puntos llegan a los de esta fila?||||||no entra: sin acarreo
+= 0x0C73 |||el numero de fila, para pintarla|cuantos hay que bajar||el ultimo no empuja a nadie||por ocho|||||el final de la tabla|un puesto mas abajo
+C 0x0C91 los puntos y la distancia
+C 0x0C96 y las tres iniciales, en blanco
+C 0x0C9F avisa: ha entrado
+L 0x0CA1 compara_puntos Acarreo si la puntuacion llega a la de HL
+= 0x0CA1 ||tres bytes, del bajo al alto|
+L 0x0CB1 tabla_de_records El titulo y los diez
+C 0x0CBC FAR OUT PLAYERS
+C 0x0CC7 SCORE DISTANCE NAME
+L 0x0CD1 linea_de_arriba HL, de una linea de puntos de la VRAM a la de encima
+L 0x0CDE los_diez Puesto, puntos, distancia e iniciales
+C 0x0CE3 la tabla
+L 0x0D00 pinta_puesto Su numero, con un punto detras
+C 0x0D08 el 10 son dos cifras
+L 0x0D28 pinta_sus_puntos Seis cifras
+L 0x0D3C pinta_su_distancia Con una cifra decimal
+C 0x0D43 sin ceros delante
+L 0x0D6A pinta_sus_iniciales Tres letras, y a la linea siguiente
+D 0x0D83 0x11C2 titulo La cabecera WEC LE MANS, comprimida: 2.048 bytes de puntos y 256 atributos de Spectrum. 4, valor y cuantos es una repeticion
+D 0x11C2 0x1406 trompo_1 El coche girando, 29 lineas de 10 bytes: parejas de mascara y dibujo
+D 0x1406 0x16C2 trompo_2 El coche de lado, con KONAMI escrito, 35 lineas de 10 bytes
+D 0x16C2 0x1842 trompo_3 El coche de frente, 32 lineas de 6 bytes
+D 0x1842 0x1B82 letras_grandes 26 letras de 16 x 16: A C D E F G H I L N O P R T U V X Y, el ! y las que hacen de giro
+D 0x1B82 0x1CF2 casillas_mapa 46 casillas de 8 x 8 para el circuito
+F 0x1B82 8
+D 0x1CF2 0x1DE3 mapa_nombres El circuito, comprimido: que casilla va en cada sitio
+D 0x1DE3 0x1E4F mapa_colores Los colores del circuito, comprimidos
+B 0x1E4F =====  Sonido, VDP y mandos  =====
+L 0x1E4F pon_efecto El efecto A
+L 0x1E52 pon_musica La musica A
+L 0x1E55 calla Fuera musica y efectos
+L 0x1E58 mueve_palanca La palanca del cambio va al otro lado
+= 0x1E58 donde esta|en la corta?|hacia arriba|si|hacia abajo
+L 0x1E66 ruido_motor El motor, directo al PSG, si no suena otra cosa
+= 0x1E66 |ni musica||ni efecto||siete registros|del 11 al 5
+= 0x1E73 lo aparta: B lleva la cuenta|que registro|||su valor
+= 0x1E7F ||se mueve|parado, el canal A sin volumen
+= 0x1E8D entre 4||63 menos eso: cuanto mas rapido, mas agudo|||||en la larga suena mas grave
+= 0x1EA2 |el periodo de la envolvente, que es el que da el tono
+L 0x1EB8 a_vram Prepara el VDP para escribir en HL
+= 0x1EB8 |P/V dice si habia interrupciones|||primero el byte bajo|||el bit 6: escribir|||no estaban: que sigan sin estar
+L 0x1ECC de_vram Prepara el VDP para leer de HL
+L 0x1ED8 pon_pantalla SCREEN 2, en blanco
+L 0x1EE5 registros_vdp Los ocho registros y la tabla de nombres
+= 0x1EE5 ||||ocho, del 7 al 0
+= 0x1EED su valor||||||los nombres||tres tercios
+C 0x1EFF las 256 casillas seguidas
+L 0x1F12 enciende Pantalla encendida
+C 0x1F1B registro 1: encendida, interrupciones y sprites de 16 x 16
+L 0x1F23 apaga Pantalla apagada
+L 0x1F34 pon_borde El color del borde, y el del 0
+L 0x1F41 pon_registro El registro B del VDP, con C
+D 0x1EAE 0x1EB8 motor El motor, del registro 11 al 5 del PSG: valores del ruido, el mezclador, los volumenes y la envolvente
+D 0x1F0A 0x1F12 vdp Los registros del VDP, del 7 al 0
+L 0x1F4E vuelca_sprites La tabla de sprites, de 0x1F72 a la VRAM
+L 0x1F67 quita_sprites Ningun sprite
+C 0x1F68 208 en el primero: no hay mas
+D 0x1F72 0x1FF2 sprites La tabla de sprites que se vuelca, 32 fichas. La cinta trae aqui restos de los datos de 0x5F72
+F 0x1F72 4
+L 0x1FF2 lee_fila La fila C del teclado
+= 0x1FF2 ||el motor de la cinta, parado|||
+D 0x1FFE 0x2046 teclas_viejas 72 bytes que ninguna rutina lee: numeros correlativos de tecla y letras en el orden del teclado
+L 0x2046 lee_mando El jp lo cambia el menu: palanca o teclado
+L 0x2049 lee_palanca El joystick del puerto 1
+= 0x2049 ||el registro 15 del PSG|||el puerto 1|||el registro 14|||a uno lo pulsado|un bit arriba|el primer boton?||si: el cambio
+= 0x2065 bits: 1 adelante, 2 atras, 3 izquierda, 4 derecha
+= 0x2068 a la derecha?
+= 0x206C es el bit 3
+= 0x206E a la izquierda?
+L 0x2079 lee_teclas Las cinco teclas elegidas
+= 0x2079 ||fila y bit de cada una|cinco bits
+= 0x2080 su fila|||los demas bits, a uno||pulsada, acarreo|entra por abajo|hasta que sale el uno
+L 0x208F arregla_mando Quita lo imposible y hace que el cambio valga una vez
+= 0x208F ||gas y freno a la vez?|||ninguno de los dos
+C 0x209B izquierda y derecha a la vez?
+= 0x20A6 |el cambio||como estaba?|ha cambiado de estado|sigue igual: no cuenta
+D 0x20BA 0x20C4 teclas Las teclas, fila y mascara: I izquierda, P derecha, Z freno, Q gas y espacio cambio
+F 0x20BA 2
+L 0x20C4 dibuja_letra_16 Una letra de 16 x 16, a la VRAM: DE el sitio, BC las letras
+= 0x20C4 ||por 32 bytes||||||dos filas de casillas|
+C 0x20D4 el sitio en la VRAM
+C 0x2116 la otra mitad, una fila de casillas mas abajo
+C 0x211D el sitio de la letra siguiente
+B 0x2122 =====  La carrera  =====
+L 0x2122 choca Empieza el trompo
+= 0x2122 el efecto 4, el golpe||el coche da vueltas||el dibujo siguiente sera el 0|||el volante, recto
+L 0x213B carrera Todo lo de una carrera, hasta el final
+= 0x213B borra las letras del menu|PREPARE TO START THE RACE||las interrupciones, solo para esperar|las variables, la parrilla y la cuenta atras
+L 0x2148 bucle Una imagen: leer, mover, dibujar en 0xF000 y volcar
+= 0x2148 un hueco para la interrupcion|a cuadro justo||las alturas de la pista en cada distancia|la curva: los dos bordes|vuelca la imagen de la vuelta anterior|la musica se toca a mano: no hay interrupciones|los colores del trompo|la carretera y la hierba||las montanias se corren con la curva|y se pintan|los rivales: que se ven y donde|carteles, arboles y rivales||el coche|las ruedas|la puerta|la palanca y el indicador del volante|los mandos|los choques|el tiempo de vuelta|los puntos|la velocidad|el reloj|el sitio a lo ancho|el trompo|el motor|vuelve al centro tras el choque|la puerta final?||si|el tiempo|||queda: otra imagen|parado
+C 0x21B0 la musica 2, la del tiempo agotado
+C 0x21B5 DRIVER RETIRE TO THE PIT
+= 0x21BB ||el motor, callado|ha ganado?|||si: la celebracion
+C 0x21CB el mapa
+C 0x21CE la musica 1
+C 0x21D3 el recorrido hecho
+L 0x21DA mueve_de_lado El volante y la curva mueven el coche
+= 0x21DA el tramo del coche|||su curva|||curva por velocidad|||la mitad||y el entero: por 1,5|||su signo
+= 0x21F7 por 2: en total, 3|||el sitio, con su fraccion|||||el volante||su signo||||el sitio nuevo|||no se ha salido|por un lado, a cero
+= 0x221E |480 es el otro tope|||no ha llegado
+D 0x2230 0x2240 giro_suelto Codigo que nadie llama: calcularia el volante por la velocidad y lo guardaria dentro de si mismo
+L 0x2240 mueve_montanias Las corre de lado con la curva y arriba o abajo con la cuesta
+= 0x2240 ||solo al entrar en un tramo||||su curva||con signo|||||||la cuesta de 21 tramos mas alla
+L 0x2268 pinta_montanias Hasta 16 lineas por encima del horizonte
+= 0x2268 lo que han subido||demasiado lejos de la vista?|||entre 4||||||la linea de abajo||el horizonte|||||cuantas lineas asoman|ninguna||mas de 16?|||||las 16 enteras
+C 0x2296 las lineas, dentro de la propia rutina
+= 0x22A0 de linea a direccion: los 4 bits bajos, al byte alto|||los otros tres, al byte bajo
+C 0x22AB el salto de fila normal
+C 0x22B9 dos nop, o el ldi que toque
+= 0x22BF las montanias, 16 lineas de 16 bytes
+C 0x22CC desde que columna
+C 0x22DB las cuatro instrucciones que parten la fila en dos
+= 0x22E9 32 columnas: dos veces 16
+C 0x2310 vuelve atras los 16 bytes
+C 0x2326 la linea siguiente del dibujo
+L 0x232E pinta_coche El coche, en la vista que toque
+= 0x232E ||dando vueltas|||la cuesta del tramo del coche|||||el coche visto en llano|casi llana||||cuesta arriba|||cuesta abajo
+= 0x2354 el volante||||girado mas de 4?||la vista de lado
+= 0x2362 en que lado de la pista va|||||||||a un lado: otra vista||al reves
+C 0x237B y en el otro, sin darle la vuelta
+= 0x238A por 384, lo que mide cada vista|||||||las vistas del coche||||se la guarda para las ruedas|las del llano|las de cuesta llevan dos bytes delante
+= 0x23A2 su sitio: linea 56 de la pista, columna 13|32 lineas||||||recto|que lado del volante
+C 0x23B7 al derecho, 6 bytes de ancho
+C 0x23BA al reves
+= 0x23BD el sitio del trompo|sus puntos|||||de frente mide 6||||al derecho|al reves
+C 0x23DC de lado mide 10
+L 0x23E6 pinta_objetos De lejos a cerca: carteles a los dos lados y rivales
+= 0x23E6 los rivales, ordenados||el borde de lejos|la linea de lejos|21 distancias|||la columna de objetos, 22 tramos mas alla||
+= 0x23FF la distancia del rival siguiente|es esta?|no|pinta el rival||los cuatro bytes de su ficha
+= 0x2410 |hay algo a la derecha?||lo pinta|si es un poste, por su cuenta||el otro lado, 32 mas alla||||lo pinta|||un tramo mas cerca
+C 0x2435 los rivales que estan encima
+L 0x2445 objeto_izquierda Un objeto a la izquierda de la carretera
+= 0x2445 es la puerta?|||por 11, lo que mide cada ficha|||||||su linea|el borde izquierdo||fuera de la pantalla?
+C 0x2464 la tabla de tamanios de esta distancia
+= 0x2473 la ficha||||||las lineas que tapa la cuesta|||su altura
+C 0x2495 el borde, menos lo que mide
+L 0x249E objeto_derecha Un objeto a la derecha de la carretera
+C 0x24B5 fuera de la pantalla?
+C 0x24D9 pegado al borde, mas su margen
+L 0x24F0 pinta_objeto A de lado, C de alto: elige el dibujo y lo recorta
+= 0x24F0 |cuatro dibujos, corridos de dos en dos puntos|||||||la columna||||||||||a la direccion en 0xF000|||||||||las lineas||menos las que tapa la cuesta|no asoma nada
+C 0x2518 se sale por la derecha?
+C 0x2525 una rutina para cada anchura
+L 0x253F objeto_cortado Se sale por la izquierda: solo se pintan sus ultimas columnas
+C 0x2599 cuantas instrucciones de la escalera se salta
+C 0x25B8 la pila lee los puntos: la mascara y el dibujo de un pop
+L 0x25B9 escalera_de_columnas Pinta solo las columnas que caben
+B 0x2602 =====  De la RAM a la pantalla  =====
+L 0x2602 vuelca_imagen Las 128 lineas de 0xF000, a la VRAM
+= 0x2602 la imagen, sin la columna 0|la casilla 2 de la VRAM|el puerto|ocho filas de casillas
+= 0x2E1B |la fila de debajo, en la imagen|||y en la VRAM
+= 0x2E2A |lo que se movio en la imagen recien volcada|y guarda lo de la siguiente|||nada||hacia abajo, cian||||hacia arriba, amarillo
+L 0x2E58 linea_de_color Una linea de puntos, 31 casillas, del color E
+L 0x303D mandos El volante, el gas, el freno y el cambio
+= 0x303D las velocidades maximas de esta cuesta|||los mandos||bit 0: el cambio||dando vueltas no se conduce|||volviendo a la pista, tampoco|||bit 1: el gas||bit 2: el freno||bit 3: a la derecha||bit 4: a la izquierda||el roce|se esta girando?||si||el volante vuelve solo
+L 0x308E volante_derecha Cada vez cuesta menos: 4 desde la izquierda, 2 en la derecha
+C 0x30A4 hacia que lado esta
+L 0x30B4 volante_izquierda Lo mismo al otro lado
+L 0x30DA acelera Mas velocidad, si la marcha da para mas
+= 0x30DA en la hierba...||||...no pasa de 68
+= 0x30E6 en la larga?||||hasta el tope de la corta
+= 0x30F6 |hasta el tope de la larga||||por debajo de 68 la larga tira poco|||de 2 en 2
+C 0x310E de 6 en 6
+L 0x3125 frena De 8 en 8
+L 0x3131 avanza Suma la velocidad, y si cambia de tramo prepara el que asoma
+= 0x3131 |la fraccion||||256 son un tramo
+L 0x3140 mete_tramo Un tramo nuevo, 31 por delante del coche
+= 0x3140 ||un tramo mas||la pista, 256 tramos que se reutilizan||||queda curva?
+L 0x3156 lee_curva El byte siguiente de las curvas
+= 0x3156 ||0: se ha acabado la vuelta|||una vuelta mas|||las casillas, a cero|suma el tiempo de la vuelta al total||desde el principio
+C 0x316C 0xFF: una casilla mas del mapa
+= 0x317C lo que queda|los 4 bits bajos|bit 0: hacia que lado
+C 0x3186 el doble
+= 0x3188 las cuestas, 32 bytes mas alla|||||||||0: desde el principio
+= 0x31A4 ||8 es llano: con menos la pista sube, con mas baja||los objetos, 32 mas alla|||uno de cada dos tramos
+C 0x31BD los de la derecha
+C 0x31DA y los de la izquierda
+L 0x31FE pinta_pista Linea a linea, de abajo arriba: hierba, arcen y asfalto
+= 0x31FE la linea de cada tramo|el borde izquierdo de la ultima linea|el arcen va a franjas: 0 o 32||la ultima linea de la imagen|los arcenes, sus mascaras|una trama de puntos||los tramos pares e impares se distinguen||liso
+= 0x321B cuantas lineas tiene el tramo||||el byte alto del borde|||a la izquierda de la pantalla?|||el borde derecho
+L 0x32CB linea_de_pista Una linea: hierba, arcen, asfalto, arcen y hierba
+= 0x32CB ||la trama cambia de linea a linea|
+C 0x32D0 tantos bytes de hierba como toquen
+C 0x330F el arcen
+C 0x3318 el asfalto, vacio
+C 0x3358 el otro arcen
+C 0x3366 y la hierba de la derecha
+C 0x33A8 el tramo siguiente
+C 0x33B8 los tramos tapados por la cuesta no se pintan
+L 0x33E6 borra_cielo Lo que queda por encima del horizonte, a cero con la pila
+L 0x341A linea_de_encima DE, una linea mas arriba en 0xF000
+L 0x3430 calcula_bordes La curva vista en perspectiva
+= 0x3430 el tramo del coche|su curva|la fraccion||el factor de perspectiva, segun la fraccion||la parte de curva que ya se ha pasado||||el rumbo de salida, en la tabla|||22 distancias||el sitio a lo ancho
+L 0x3458 un_borde Lo que se va a un lado cada tramo
+= 0x3458 la curva del tramo|||se suma al rumbo||||menos el sitio del coche|||||por el factor de esta distancia||multiplica bit a bit
+C 0x3498 y con su signo
+C 0x34A5 el borde derecho, linea a linea
+C 0x34AF lo que se cierra la carretera hacia el fondo
+C 0x34BC se suma tramo a tramo
+C 0x34C3 y con el coche visto desde el otro borde
+L 0x34D9 traza_borde El borde en cada linea, metido en la pila
+= 0x34D9 las lineas de cada tramo|21 tramos||la pila escribe la tabla de abajo arriba
+C 0x34E6 donde va esto, para saber de que tramo es cada linea
+C 0x3519 hacia un lado, o hacia el otro
+C 0x351E el reparto de una recta: Bresenham
+C 0x3538 mas de un punto por linea
+C 0x3556 un tramo de una o dos lineas
+L 0x3592 calcula_alturas La linea del suelo en cada distancia, con las cuestas
+= 0x3592 la pista||32 mas alla: las cuestas||la cuesta del tramo|en llano, segun la fraccion|||||la parte de cuesta que ya se ha pasado||||21 distancias
+C 0x35B4 lo que sube, por lo cerca que esta
+C 0x35F5 mas la linea que tendria en llano
+C 0x3602 hasta donde tapan las cuestas de delante
+B 0x361D =====  Pintar con la pila: mascara y dibujo  =====
+L 0x361D pinta_1 Un dibujo de 1 byte de ancho y B lineas
+L 0x3636 no_pinta Vuelve sin pintar
+L 0x3638 pinta_2 De 2 bytes de ancho
+L 0x365A pinta_3 De 3
+L 0x3683 pinta_4 De 4
+L 0x36B3 pinta_5 De 5
+L 0x36EA pinta_6 De 6
+L 0x3726 pinta_6_al_reves De 6, mirando al otro lado
+C 0x3726 las lineas
+C 0x3733 la tabla que da la vuelta a los bits
+L 0x377B pinta_10 De 10
+L 0x37A1 pinta_10_al_reves De 10, mirando al otro lado
+B 0x3816 =====  Los rivales  =====
+L 0x3816 prepara_rivales Vacia las 24 fichas y pone los 12 de la parrilla
+C 0x3821 no esta en la carrera
+= 0x3829 azar|entre 192 y 255|||cuanto tardara en cambiar de carril|||||12 en la parrilla|su carril y su tramo
+C 0x3840 en la carrera
+C 0x385C han salido 12
+L 0x387B mueve_rivales Uno a uno: acelerar, avanzar, y ver si estan a la vista
+= 0x387B ||ninguno a la vista|||24
+= 0x3889 en la carrera?|no|recien chocado?||no|entonces, solo los que se ven
+C 0x389B arranca
+C 0x389E cambia de velocidad
+C 0x38A1 avanza
+C 0x38A4 cambia de carril
+C 0x38AB se ve?
+C 0x38B8 un poco menos apartados
+L 0x38BD rival_arranca De 16 en 16 hasta 180
+L 0x38D2 rival_a_la_vista Si esta a menos de 20 tramos, calcula su sitio
+= 0x38D2 el tramo del coche|menos el suyo|||demasiado lejos|||en el mismo tramo|la linea de su tramo|||||la diferencia con el siguiente||||||por su fraccion||||||su linea
+C 0x3912 a menos de un tramo: se afina con las dos fracciones
+L 0x3942 mete_en_lista Lo pone en 0xE540, ordenado por distancia
+C 0x3961 ya no hay mas?
+C 0x397C el mas lejano va primero
+= 0x398C los que faltan por mirar|por cuatro||||||el final de la lista||cuatro bytes mas alla||||||se corren todos un puesto||y se pone el nuevo
+C 0x39A1 cuatro bytes por rival
+L 0x39BC sitio_del_rival Su X, entre los dos bordes de su linea
+= 0x39BC |la linea||||||el borde izquierdo||||el borde derecho||||||la anchura||||por el carril, entre 256
+L 0x39FE multiplica_3_bits A por C, tres bits
+L 0x3A12 multiplica_con_signo HL = A por C, que lleva signo
+L 0x3A38 multiplica HL = A por C
+L 0x3A5E divide Reparte E entre los tres bits altos de A
+L 0x3A7B rival_velocidad Una entre dieciseis sube, y otra baja, entre 140 y 200
+C 0x3A85 200 como mucho
+C 0x3A92 140 como poco
+L 0x3A99 rival_avanza Suma su velocidad, como el coche
+D 0x3AAB 0x3AAF cifra_suelta Cuatro rrca delante de 0x3AAF a los que nadie llega
+L 0x3AAF cifra_en_ram Una cifra de 16 x 16, a la pantalla que se prepara
+L 0x3AB5 letra_en_ram Una letra de 16 x 16, a la pantalla que se prepara
+L 0x3AC3 dos_cifras_sprite Dos cifras de 16 x 32, con sprites
+L 0x3ACC cifra_sprite Una cifra de 16 x 32: dos sprites
+= 0x3ACC |por 8: su dibujo||||el de abajo||||||||||la siguiente, 16 puntos a la derecha|||||y no hay mas sprites
+L 0x3AFC cifra_baja_sprite La mitad baja de A, con un sprite de 16 x 16
+L 0x3B00 cifra_alta_sprite La mitad alta de A, con un sprite de 16 x 16
+C 0x3B04 detras de las grandes
+L 0x3B20 pinta_16_en_ram 32 bytes a la imagen, con la pila
+L 0x3B67 letra Una letra de 8 x 8 con su color
+= 0x3B67 |la letra 32 es la primera|||por 8 bytes|||sus dibujos||y a este sitio
+C 0x3B92 los puntos
+C 0x3B9C el mismo sitio, en los colores
+C 0x3BCF la siguiente, 8 puntos a la derecha
+L 0x3BD8 mete_letra La letra que entra por la derecha en el texto que corre
+B 0x3BEE =====  Los choques  =====
+L 0x3BEE trompo El dibujo siguiente mientras el coche da vueltas
+= 0x3BEE |||ya suena algo?|||el efecto 1, el derrape
+= 0x3BFE cada dos imagenes||||el dibujo siguiente||siete|||por 5||||||su ficha, en 0x3C69|||||sus puntos|||||sus lineas||linea del suelo menos su altura||a la direccion en 0xF000|||||||||su columna||su anchura||||||al derecho o al reves||sigue mientras corra o no acabe la vuelta||||se acabo||vuelve solo al centro
+C 0x3C5D pierde 10 de velocidad en cada imagen
+D 0x3C69 0x3C8C trompo_dibujos Los siete dibujos del trompo: puntos, lineas, columna y si va al reves
+F 0x3C69 5
+L 0x3C8C vuelve_al_centro De 8 en 8 hasta el centro de la carretera
+= 0x3C8C |||el volante, recto|||el centro|||aun no|se acabo||y 40 pasos con los rivales apartados
+L 0x3CD2 pinta_rival Un rival de los de la lista
+= 0x3CD2 |su numero|||por 32|||||donde esta su X||||||||fuera de la pantalla?|||su distancia||salta de dos en dos en la tabla de tamanios|||||||||||lo que tapa la cuesta
+L 0x3D14 colores_del_trompo El recuadro azul se ensancha con el coche
+C 0x3D14 solo dando vueltas
+L 0x3D19 colores_del_coche Azul oscuro sobre amarillo en el sitio del coche
+= 0x3D19 |su sitio en los colores|negro sobre amarillo: el suelo|azul: el coche
+C 0x3D2D cuatro filas de casillas
+L 0x3D59 prepara_carrera Variables a cero, la pista, la parrilla y 3, 2, 1
+C 0x3D59 la pagina 0xE8
+= 0x3D61 las variables de la carrera|||||el principio de las curvas||de las cuestas||de lo de la izquierda||de lo de la derecha||la linea de color del horizonte|||||el horizonte, 12 lineas||66 segundos y una decima||el centro||||34 tramos de pista
+C 0x3DB3 el coche, en el tramo 2
+C 0x3DDD 3, 2, 1
+L 0x3DE4 roce Lo que se pierde solo, y la hierba
+= 0x3DE4 marcha larga?||||en la corta por encima de 171...||hasta el tope de esta cuesta no pierde
+= 0x3DF9 ...pierde 4
+C 0x3E06 en la larga por debajo de 45 no frena sola
+C 0x3E14 una menos
+= 0x3E18 |||a la derecha del asfalto?||||a la izquierda?||sigue en la pista|en la hierba
+= 0x3E2E |||de 68 no baja||8 menos en cada imagen
+L 0x3E3F cuenta_atras 3, 2 y 1, a un segundo cada uno
+= 0x3E3F tres||||la cifra||||a la VRAM||un pitido
+L 0x3E60 cincuenta_cuadros Un segundo a 50 Hz
+L 0x3E68 mira_choques Con lo que hay junto a la pista y con los rivales
+= 0x3E68 ||ya da vueltas|||aun vuelve al centro|donde va|a la derecha, demasiado lejos para tocar||||en la franja de los carteles||||a la izquierda, lo mismo||||||||lo de la izquierda en este tramo
+C 0x3E9E lo de la derecha en este tramo
+C 0x3EA3 hay algo: choca
+C 0x3EAC los rivales
+= 0x3EB2 |en la carrera?||donde va el coche|donde va el rival||||||a mas de un tramo||y a mas de un cuarto||su X||a menos de 40 puntos a cada lado?
+L 0x3EF5 gira_ruedas Las rayas de las ruedas, mas deprisa cuanto mas corre
+= 0x3EF5 |||la velocidad||se va sumando||aun no toca||||la mitad de las veces no pinta nada|la rueda izquierda|la derecha|||||en las cuestas arriba van una linea mas alta
+C 0x3F2D anade los puntos
+D 0x3F3E 0x3F4D ruedas Los puntos de las ruedas, y tres variables
+L 0x3F4D rival_carril Se aparta tras un choque, o cambia de carril
+= 0x3F4D |||||a la vista no se mueve de golpe|||al carril de un lado o al del otro
+= 0x3F69 ha arrancado del todo?||esta cambiando?||su cuenta|||||||una menos|no toca
+C 0x3F80 un carril al azar, distinto del suyo
+C 0x3F99 el carril al que va
+C 0x3FAA de 4 en 4
+C 0x3FB9 ha llegado
+C 0x3FCA entre 32 y 63 imagenes hasta el cambio siguiente
+D 0x3862 0x387B parrilla Cuantos han salido, y el carril y el tramo de los doce primeros
+D 0x3FD0 0x3FE8 cuentas_carril Lo que falta para que cada rival cambie de carril
+D 0x3FE8 0x4038 tabla_records Los diez records: tres bytes de puntos, dos de distancia y tres iniciales
+F 0x3FE8 8
+D 0x4038 0x403E records_sueltos El record de puntos (200.000) y el mejor tiempo de carrera (640,0)
+L 0x403E ha_ganado La celebracion
+D 0x4042 0x4043 opcion Con que se juega: 0 palanca, 1 teclado
+L 0x4043 poste_derecha Las patas del cartel de las 24 horas, el tipo 6
+= 0x4043 |es un 6?||||||fuera de la pantalla?||||||por 10, lo que mide su ficha
+L 0x408E pinta_poste Dos bytes de ancho, sin mirar los lados
+C 0x40CC cuatro bytes por linea, sin la pila
+L 0x40EE poste_izquierda Lo mismo al otro lado
+D 0x413B 0x41A9 tamanios_poste Las patas del cartel de las 24 horas en cada distancia: altura, margen y cuatro dibujos
+F 0x413B 2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4
+D 0x41A9 0x42D7 postes Los dibujos de las patas, de 2 bytes de ancho
+L 0x42D7 pinta_mandos El indicador de abajo a la derecha y la palanca
+= 0x42D7 el indicador del volante, abajo a la derecha
+C 0x42E5 cuatro lineas
+C 0x42FC donde va la marca
+C 0x4311 la mascara del punto, en la instruccion res
+= 0x4325 la palanca se mueve sola|||ha llegado a un tope?
+C 0x4333 llego: quieta
+C 0x4337 por 48, lo que mide cada dibujo
+C 0x434B la caja de la palanca
+L 0x4371 borra_marca Vacia el indicador
+B 0x4382 =====  Graficos de la carrera  =====
+D 0x4382 0x4982 coche_llano El coche en llano: cuatro vistas de 32 lineas por 6 bytes, en parejas de mascara y dibujo
+D 0x4982 0x5584 coche_cuestas El coche cuesta abajo y cuesta arriba, ocho vistas; la primera es tambien el rival mas cercano
+D 0x5584 0x5CA2 rivales Los rivales, del mas lejano al segundo mas cercano: cuantas lineas, cuantos bytes, y las parejas. 0x3CF1 salta los tamanios impares: el 1, el 5, el 7 y parte del 3 no se pintan nunca
+L 0x5CA2 pancarta El letrero de la puerta, de poste a poste
+C 0x5CA6 se sale por la derecha?
+C 0x5CBA y por la izquierda?
+= 0x5CCA el punto donde empieza||y en DE, donde acaba||lo que mide||los puntos sueltos del principio|||mascaras de 0x5F57|||||la del borde izquierdo||||lo que falta hasta el byte siguiente|||||||los puntos sueltos del final||||||la del borde derecho||||||lo que mide||sin los bordes||en bytes enteros||||||||||la columna||||||a la direccion en 0xF000||||||||||||sus lineas|menos la de arriba y la de abajo
+C 0x5D31 lineas de dentro, vacias
+C 0x5D36 la de abajo, llena
+L 0x5D3C linea_llena Una linea negra de la pancarta
+L 0x5D5E linea_vacia Una linea de dentro
+L 0x5D7E entra_rival Otro coche a la carrera, 32 tramos por delante
+= 0x5D7E cuantos han salido|||||por 32||||||uno mas|su ficha|||su carril, al azar entre cuatro||||sale a 160|en carrera||32 tramos mas alla
+L 0x5DB2 topes_de_velocidad Los de cada marcha: en llano, 248 en la larga y 165 en la corta
+= 0x5DB2 ||la cuesta del tramo||||la mitad||y seis menos|||la larga: 248 en llano, mas cuesta abajo y menos cuesta arriba||la corta: 165 en llano
+L 0x5DD2 curva_a_medias La curva por la fraccion de tramo, entre ocho
+L 0x5DE8 cierra_vuelta Suma el tiempo de la vuelta al total de la carrera y lo pone a cero
+L 0x5E03 hl_mas_a HL + A
+L 0x5E08 hay_tecla Sin acarreo si no hay ninguna tecla
+L 0x5E1A dibuja_sprite 32 bytes de un sprite de 16 x 16, reordenados
+L 0x5E49 puerta Los dos postes y la pancarta
+C 0x5E49 las distancias van de la mas lejana a la mas cercana
+C 0x5E4B de mas lejos no se ve
+C 0x5EC2 seis trozos iguales, uno encima de otro
+C 0x5ECF el poste derecho
+D 0x5F57 0x5F5F mascaras Los puntos de la izquierda de un byte, de 0 a 7
+D 0x5F5F 0x5F7B tamanios_puerta La puerta en siete distancias: altura, los dos margenes y las lineas de cada trozo
+F 0x5F5F 4
+D 0x5F7B 0x5FCF postes_puerta El poste en cada distancia: anchura y dibujo, corrido de dos en dos puntos
+F 0x5F7B 12
+D 0x5FCF 0x5FE5 niveles La tabla de tamanios de cada una de las 11 distancias
+F 0x5FCF w1
+B 0x5FE5 =====  El circuito  =====
+D 0x5FE5 0x60BE curvas Las curvas: 4 bits de cuantos tramos, menos uno, y 4 de cuanta curva; con el bit 0 a uno, a la derecha. 0xFF, otra casilla del mapa; 0, fin de la vuelta
+D 0x60BE 0x6144 cuestas Las cuestas: cuantos tramos, menos uno, y la pendiente; 8 es llano
+D 0x6144 0x61B7 objetos_izquierda Lo que hay a la izquierda: cuantos, menos uno, y que. 15 es una puerta de control
+D 0x61B7 0x6228 objetos_derecha Lo que hay a la derecha
+D 0x6228 0x6577 tamanios Siete fichas de 11 bytes en cada distancia: altura, los dos margenes y cuatro dibujos, corridos de dos en dos puntos
+F 0x6228 3,w4
+D 0x6577 0x670F poste_puntos Los dibujos del poste de la puerta
+D 0x670F 0x6C8B carteles_1 La flecha a la derecha, tipo 1, y los carteles de lejos, que valen para todos
+D 0x6C8B 0x72FD carteles_3 El cartel de las curvas, tipo 3
+D 0x72FD 0x78F7 carteles_4 SPARK PLUGS, bujias, tipo 4
+D 0x78F7 0x8729 arboles El arbol, tipo 5
+D 0x8729 0x8BE1 carteles_2 La flecha a la izquierda, tipo 2
+D 0x8BE1 0x8F1D bajos 24 HEURES DU MANS, tipo 6
+D 0x8F1D 0x8F50 variables Las variables de la carrera y del menu
+D 0x8F50 0x9050 nombres_carrera Que casilla va en cada sitio de la pantalla de la carrera
+F 0x8F50 32
+D 0x9050 0x92D0 cifras_grandes Los sprites de las cifras de 16 x 32 del reloj
+F 0x9050 16
+D 0x92D0 0x9410 cifras Las cifras de 16 x 16: sprites, y tambien el 3, 2, 1
+F 0x92D0 16
+D 0x9410 0x9500 palanca Los cinco dibujos de la palanca del cambio, de 16 x 24
+F 0x9410 16
+B 0x9500 =====  El final  =====
+L 0x9500 celebra La gente rodea el coche, sale el piloto y CONGRATULATIONS
+= 0x9500 el volante, recto||sin rivales||la gente|el piloto se asoma||el mapa final|
+L 0x9518 espera_100 Cien cuadros
+L 0x951A espera_b B cuadros
+L 0x9520 llega_la_gente Hasta que cada uno esta en su sitio
+L 0x9531 imagen_quieta La pista otra vez, para pintar encima
+L 0x9551 prepara_gente Catorce fichas: X, linea, destino, dibujo y lo que espera
+L 0x9583 mueve_gente Cada uno dos puntos hacia su sitio
+= 0x9583 de atras adelante|catorce
+C 0x9589 aun espera?
+C 0x9590 anda
+C 0x9593 y se pinta
+C 0x95A2 han llegado todos?
+C 0x95B7 si: acarreo
+L 0x95B9 da_un_paso Hacia su destino
+C 0x95C1 ya ha llegado
+L 0x95D5 pinta_persona 48 lineas por 4 bytes; los de la derecha, al reves
+C 0x95E3 la postura depende de por donde va
+C 0x9601 por 384
+C 0x9631 48 lineas
+L 0x963E pinta_4_al_reves De 4 bytes, mirando al otro lado
+L 0x9683 sale_piloto Diez pasos
+L 0x969D pinta_piloto De los cuatro dibujos, el que toque
+L 0x96C3 mapa_final La pantalla de CONGRATULATIONS, con los tiempos y los puntos
+= 0x96CC negro sobre cian
+C 0x96D4 la imagen, comprimida
+C 0x96DB 32 columnas
+C 0x96E2 192 lineas
+C 0x96FC los colores
+L 0x972C suma_el_tiempo 10.000 puntos por segundo que haya sobrado, aunque el cartel dice * 1000
+= 0x972C |los segundos|||las decimas||||un punto||* 1000||cada decima son mil puntos|||||||y cada segundo, diez mil|aqui se pierde lo que se lleva la suma de antes
+L 0x9779 mira_mejor_tiempo Si el tiempo total es menor, es el nuevo
+D 0x9762 0x9771 escribe_suelto Codigo que nadie llama: otra copia de la rutina que escribe textos
+D 0x9771 0x9779 por_mil * 1000
+L 0x9793 pinta_tiempos El mejor tiempo y el de ahora
+L 0x97BE pinta_un_tiempo Con sprites
+L 0x97E0 byte_del_mapa_final Como 0x0324, con 0x32 de marca
+L 0x97F3 felicita CONGRATULATIONS, letra a letra
+L 0x9807 paso_del_felicita Cinco cuadros, y otro paso
+D 0x9816 0x9824 felicidades CONGRATULATIONS, en letras grandes
+D 0x9824 0x9832 trozo_de_codigo_1 Restos de otra copia de pon_xy
+D 0x9832 0x9878 gente Los catorce: X de salida, linea, X de llegada, dibujo y espera
+F 0x9832 5
+D 0x9878 0x9881 trozo_de_codigo_2 Restos del final de una interrupcion
+D 0x9881 0x9883 dos_variables Si va al reves, y por que dibujo va el piloto
+D 0x9883 0xA483 personas Ocho dibujos de 48 lineas por 4 bytes: cuatro pasos de dos personas
+D 0xA483 0xA48B pilotos Los cuatro dibujos de lo que asoma por el techo
+F 0xA483 w4
+D 0xA48B 0xA70B piloto Lo que asoma por el techo del coche, entre destellos: 20 lineas por 4 bytes
+D 0xA70B 0xAF73 imagen_final La pantalla final, comprimida: 6.144 bytes de puntos y 768 atributos de Spectrum. 0x32, valor y cuantos
+D 0xAF73 0xAFC7 fichas_gente Las fichas de la gente mientras anda; la cinta trae las del final
+F 0xAF73 6
+B 0xAFC7 =====  El motor de sonido  =====
+L 0xAFC7 empieza_musica Prepara los tres canales con la musica A
+= 0xAFC7 que no suene a medias||||por 7|||||||las musicas||su compas|||los tres canales|37 bytes cada uno
+C 0xAFE8 la lista de patrones de este canal
+C 0xB022 ya puede sonar
+D 0xB02A 0xB099 canales Las tres fichas de 37 bytes, una por canal
+F 0xB02A 37
+D 0xB099 0xB09A compas Las imagenes que faltan para la nota siguiente
+L 0xB09A toca Una vez por cuadro: la nota, el efecto y los registros del PSG
+= 0xB09A primero, el efecto|||no hay musica||||cada cuantas veces hay nota|no toca nota nueva||la partitura de los tres canales
+C 0xB0CA el tono y el volumen de cada canal
+C 0xB0F6 el efecto, si lo hay, tapa los canales A y C
+C 0xB126 ni musica ni efecto: el PSG no se toca
+C 0xB133 once registros, del 10 al 0
+L 0xB140 al_psg El registro D, con E
+L 0xB149 calla_psg Los registros, a cero, y los canales cerrados
+L 0xB15E para_todo Sin musica y sin efecto
+L 0xB16E para_de_golpe Lo mismo, sin guardar registros
+D 0xB183 0xB195 ordenes Lo que hay que sumar para llegar a la rutina de cada orden, de la 0x80 a la 0x91
+L 0xB195 orden_fin 0x8E: se acabo la musica
+L 0xB199 orden_otro_patron 0x87: el patron siguiente
+L 0xB19C orden_tono 0x8A: el canal, con tono
+L 0xB1B1 orden_ruido 0x8B: el canal, con ruido
+L 0xB1C5 orden_los_dos 0x8C: tono y ruido
+L 0xB1D5 orden_desliza 0x84: el tono se va corriendo
+L 0xB1EB orden_transporte 0x89: suma a todas las notas
+L 0xB1F2 orden_vibrato 0x88: cuanto y como de deprisa
+L 0xB201 orden_sube 0x86: la nota sube medio tono cada vez
+L 0xB205 orden_baja 0x85: la nota baja medio tono cada vez
+L 0xB20B orden_sin_vibrato 0x81
+L 0xB210 orden_con_vibrato 0x82
+L 0xB216 orden_vibrato_medio 0x83: a mitad de ritmo
+L 0xB21C orden_marca 0x8D
+L 0xB222 orden_silencio 0x80: silencio lo que dure la nota
+L 0xB22B orden_sigue 0x8F: la nota anterior sigue
+L 0xB231 orden_cede 0x90: el canal cede ante los efectos
+L 0xB237 orden_no_cede 0x91
+L 0xB23C lee_partitura Lo siguiente de un canal, si ha acabado su nota
+= 0xB23C lo que queda de la nota|no ha acabado||por donde va
+C 0xB24A una nota o una orden
+C 0xB250 la nota, con el transporte de su patron
+C 0xB2A5 nota que sube o baja sola
+= 0xB2B6 las ordenes sueltas, de la 0x80 a la 0x91||0xE0-0xFF: duracion||0xD0-0xDF: envolvente||0xB8-0xBF: compas|||0xC0-0xCF: arpegio
+C 0xB303 las ordenes, por su tabla
+L 0xB30B sonido_del_canal Su tono en HL y su volumen en A
+C 0xB310 la envolvente
+C 0xB33D suma el arpegio
+C 0xB35E la tabla de los tonos
+C 0xB367 con vibrato?
+C 0xB3B8 con desliz?
+C 0xB3E3 con ruido?
+C 0xB3F4 cambia solo los dos bits de su canal
+D 0xB41C 0xB429 al_registro Lo que ira a los registros del 0 al 10 del PSG
+D 0xB429 0xB435 del_efecto Los registros del efecto
+D 0xB435 0xB4F5 tonos El periodo de las 96 notas, en ocho octavas
+F 0xB435 w12
+D 0xB4F5 0xB52A arpegios Donde empieza cada arpegio, y los arpegios: lo que se suma a la nota en cada paso
+D 0xB52A 0xB5C3 envolventes Las direcciones de las envolventes, y las envolventes de volumen: ritmo, valores y 0x87
+L 0xB5C3 otro_patron Pasa al patron siguiente de la lista
+C 0xB5CF se repite?
+C 0xB5E6 una palabra 0: al principio de la lista
+C 0xB608 una palabra 1: cambia el transporte
+C 0xB619 una palabra 2: repite el patron que sigue
+D 0xB638 0xB63A en_marcha Hay musica, y hay efecto
+L 0xB63A empieza_efecto Copia la ficha del efecto A y lo dispara
+= 0xB63A que no suene a medias||los siete efectos|por dos||||||||17 bytes
+L 0xB68B lleva_efecto Un cuadro del efecto
+C 0xB696 se han acabado las repeticiones?
+C 0xB6A7 quedan tramos?
+C 0xB6BB con un tono al azar?
+C 0xB6D8 mueve el tono de A
+C 0xB6FF mueve el tono de C
+C 0xB722 el ruido sigue al tono de A
+D 0xB729 0xB737 efectos Las direcciones de los siete efectos
+F 0xB729 w7
+D 0xB737 0xB7AE fichas_efectos Siete efectos de 17 bytes: repeticiones, tramo, tonos, envolvente, mezclador, cambios y forma
+F 0xB737 17
+D 0xB7AE 0xB7C1 efecto El efecto que suena
+L 0xB7C1 azar_del_sonido Un numero al azar, con un registro de 32 bits
+D 0xB7DC 0xB7E0 semilla_del_sonido Los 32 bits
+D 0xB7E0 0xB803 musicas Las cinco musicas: el compas y las listas de los tres canales
+F 0xB7E0 7
+D 0xB803 0xBB08 partituras Las listas de patrones y los patrones
+D 0xBB08 0xC008 letras Lo que se copia a 0xE100: las letras del marcador y del menu, a partir del espacio, y las casillas de las nubes
+F 0xBB08 8
+D 0xC008 0xC108 bits_al_reves Se copia a 0xE600: cada byte con los bits al reves, para dar la vuelta a los dibujos
+D 0xC108 0xC208 montanias Se copia a 0xE700: las montanias, 16 lineas de 16 bytes que se repiten
+D 0xC208 0xC248 arcenes Se copia a 0xE800: mascaras y puntos del borde de la carretera
+D 0xC248 0xC308 variables_e8 Se copia a 0xE840: variables de la carrera, que se borran al empezar
+D 0xC308 0xC408 rumbos Se copia a 0xE900: hacia donde se va la carretera, segun la curva acumulada
+F 0xC308 w8
+D 0xC408 0xC508 estrecha Se copia a 0xEA00: cuanto se cierra la carretera en cada tramo, para ocho fracciones. En los diez bytes libres de cada fila van los rivales
+F 0xC408 32
+D 0xC508 0xC608 cerca Se copia a 0xEB00: el factor de perspectiva de cada tramo, para ocho fracciones
+F 0xC508 32
+D 0xC608 0xC708 suelo Se copia a 0xEC00: la linea del suelo de cada tramo en llano, para ocho fracciones
+F 0xC608 32
+D 0xC708 0xC800 relleno Restos: ceros y 0xFF en bloques de 16
+D 0x0000 0x0038 relleno_0 Restos: 0xFF, ceros y 0xFF en bloques de 16
+D 0x064F 0x0650 ha_pasado_un_cuadro La interrupcion la pone a 0xFF
+D 0x3368 0x3369 inc_saltado Un inc e que el salto de delante se salta siempre
+= 0x02C8 los nombres de las casillas|los colores|17 filas de casillas
+= 0x0C28 el 26 es el punto
+= 0x33AC el arcen va a franjas
+= 0x5E4F el tamanio, de siete||por 4, lo que mide su ficha
+= 0x5E68 el poste izquierdo|||menos su margen|se sale: no se pinta
+= 0x0CA8 la puntuacion|menos la de la tabla||los dos, al byte siguiente||acarreo si no es menor
+= 0x0CD1 el byte anterior de la casilla|||era el primero?|no|la fila de casillas de encima
+= 0x1F5E 128 bytes, los 32 sprites
+= 0x33F4 la linea de encima||era la primera de su grupo de 16?|no|el grupo de encima|||queda|no quedan: devuelve la pila
+= 0x3407 la pila, al final de la linea|dos ceros de cada vez||||||||||||||30 bytes; los dos primeros de la fila no se tocan
+= 0x341A el sitio de esta linea||la de encima|era la primera de su grupo de 16?|||el grupo de encima||||y a su ultima linea
+= 0x348F la parte alta del producto|redondea|||hay que mirar el signo|negativo
+= 0x35CF los dos bits altos no hacen falta||multiplica bit a bit
+= 0x3612 la mas alta de las que tapan|||21 distancias|el horizonte|menos el de la imagen anterior|se guarda||y la diferencia, para mover la linea de color
+= 0x39FE lo que se multiplica||el bit alto||a cero: no suma|a uno: suma
+= 0x3A12 lo guarda|el signo, positivo de momento||||negativo?|si: C, en positivo||y se apunta
+= 0x3A25 |multiplica sin signo|el signo apuntado||positivo: ya esta|le cambia el signo a HL||||||mas uno
+= 0x3A38 el byte que se va corriendo|||un bit por paso|a cero: no suma
+= 0x3A5E |los tres bits altos, abajo|||octavos de tramo||un cero son ocho
+= 0x3A6C los bits de E, de uno en uno||cabe?||no: devuelve lo restado
+= 0x3A73 ocho bits||el cociente sale del reves
+= 0x3CAC a que lado esta||8 mas|||se ha pasado?||si: justo el centro
+= 0x3CBF |8 menos|||se ha pasado?||si: justo el centro
+= 0x3D0B la linea del suelo|menos su altura|||el byte alto de su X|desde aqui, como un cartel de la derecha
+= 0x408E |cuatro dibujos, corridos de dos en dos puntos|||||||la columna|||||||||||a la direccion en 0xF000||||||||sus lineas, puestas por 0x4071||menos las que tapa la cuesta|no asoma nada||||la columna||cabe entera?||||lo que tapa y lo que pinta, para dos bytes
+= 0x4350 la caja de la palanca, dos bytes por linea|||||una linea de ida y otra de vuelta|||||16 lineas
+= 0x4361 y las otras ocho||||||||||ocho lineas mas|devuelve la pila
+= 0x4371 |los dos ultimos bits, fuera|||tres bytes a cero||||||||y los tres primeros del ultimo
+= 0x5D3C ||los puntos de dentro del primer byte||||a uno|||los bytes enteros los pone 0x5D01|llenos
+= 0x5D49 lleno|||y los del ultimo byte
+= 0x5D5E |||deja lo que hay fuera|||los bytes enteros|vacios
+= 0x5D67 vacio||||y los del ultimo byte
+= 0x5DDB tres bits de fraccion||entre dos|y entre ocho, con su signo|||redondea
+= 0xB136 elige el registro||su valor, de atras adelante|el registro anterior|hasta pasar del 0
+= 0xB140 el registro|||su valor
+= 0xB39F el centro del vibrato|la mitad de su anchura|lo que toca ahora|||con signo||negativo|cada octava por debajo dobla el vibrato
+= 0xB3AE el doble||una octava mas|hasta la suya
+= 0x9551 las fichas|los datos de salida|catorce personas
+= 0x955A su X|||su linea|||adonde va|||su dibujo|||lo que espera|||aun no ha llegado|la ficha siguiente
+= 0x963E 48 lineas|||el ultimo byte de la linea|||la pila lee los puntos|la tabla que da la vuelta a los bits
+= 0x969D |cuatro dibujos|el ultimo se repite||||su direccion, por la tabla de 0xA483|||||||||su sitio: linea 40 de la pista, columna 14|20 lineas|cuatro bytes de ancho||el siguiente, la proxima vez
+= 0x96E0 la columna||192 lineas
+= 0x96E4 el sitio en la VRAM|un byte de la imagen||la linea de debajo
+= 0x9793 los sprites|negros|el punto de las decimas||||el mejor|sus cifras||el otro punto|||||el tiempo de esta carrera
+= 0x97BE de las centenas a las decimas||||las centenas|||||las decenas||||las unidades||hueco para el punto|||||y las decimas
+= 0x9689 |cuadro a cuadro|la pista otra vez|la gente, ya quieta|la palanca|y el piloto
+= 0x9523 la pista|y la gente encima||la palanca y el indicador||falta alguien?
+= 0x9531 |a cuadro justo||las alturas|los bordes|vuelca la imagen anterior||la carretera|las montanias||los rivales y los carteles|y el coche
+= 0x97E0 el puntero y la cuenta, en los otros registros|queda algo por repetir?|||||no es la marca||el que se repite||cuantas veces
+= 0xB15E las guarda todas: se llama desde el menu y la carrera|||||fuera musica y efecto
+= 0xB16E ni musica||ni efecto|el PSG, callado
+= 0x9784 los tres bytes, del bajo al alto|||||||el de antes es menor: se queda|si no, este es el nuevo

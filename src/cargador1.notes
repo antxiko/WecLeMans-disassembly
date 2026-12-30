@@ -1,0 +1,40 @@
+# Generado por tools/anota.py a partir de src/cargador1.mano. No se edita.
+L 0x9200 carga Busca RAM para 0x0000-0x7FFF, copia su trozo y vuelve al BASIC
+L 0x920E busca_pagina_0 Prueba ranura a ranura
+L 0x921E busca_pagina_1 Lo mismo con los bits de la pagina 1
+D 0x9241 0x924F copia_suelta Codigo por el que no se pasa en este trozo: copiaria 256 bytes de 0xD25D a 0xF000 y saltaria alli
+L 0x924F ranuras_del_basic Pone las ranuras que habia, con la BIOS
+L 0x9256 ranuras_del_juego Pone la RAM en las paginas 0 y 1
+C 0x9200 fuera la BIOS: sin interrupciones
+C 0x9201 las ranuras que hay ahora
+C 0x9203 para volver a ponerlas, en el ld a de 0x9250
+C 0x9206 una copia que no se usa
+C 0x9207 las paginas 2 y 3, donde esta el BASIC, no se tocan
+C 0x920a empieza en la ranura 0
+C 0x920b una direccion de la pagina 0
+C 0x920e la siguiente
+C 0x9210 pone esa ranura en la pagina 0
+C 0x9212 lee
+C 0x9213 suma uno
+C 0x9214 ha cambiado?
+C 0x9215 lo deja como estaba
+C 0x9216 si no ha cambiado es ROM, o no hay nada: otra
+C 0x9218 y ahora la pagina 1
+C 0x921b la ranura que ya ha salido para la 0
+C 0x921c la prueba tal cual
+C 0x9222 las ranuras de las cuatro paginas
+C 0x9228 si: lo mismo con los bits de la pagina 1
+C 0x922a las dos ranuras encontradas
+C 0x922b en el ld a de 0x9257: asi las pone 0x9256
+C 0x922e pone la RAM en las paginas 0 y 1
+C 0x9231 lo que viene detras de este cargador
+C 0x9234 a 0x0000-0x3FFF
+C 0x9237 16 KB
+C 0x923a lo copia
+C 0x923c vuelve la BIOS
+C 0x9240 sigue el programa en BASIC, que carga lo siguiente
+C 0x9250 el numero lo ha escrito 0x9203
+C 0x9252 las ranuras de las cuatro paginas
+C 0x9257 el numero lo ha escrito 0x922B
+C 0x9259 las ranuras de las cuatro paginas
+L 0x9222 busca_pagina_1_1

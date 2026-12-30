@@ -1,0 +1,172 @@
+# lo que hay en cada direccion de la RAM, y los operandos que el programa cambia dentro de sus propias instrucciones
+022b el numero de filas
+028f el color de la tinta, en el or de 0x028E
+032c el byte que marca una repeticion
+0208 la pila, en la rutina suelta de 0x01EC
+064f la interrupcion ya ha pasado
+06eb el numero de la vuelta que empieza
+0001 dos bytes de relleno
+2047 la rutina que lee los mandos
+22ac el salto de fila de las montanias
+22ba lo que se suma a HL al acabar la fila
+22bd el operando de al lado
+22e8 cuantas filas de montanias se ven
+256e la columna, para la resta del final
+25e8 cuantas columnas quedan fuera
+25eb dos por las columnas que quedan fuera
+25ba a donde salta la escalera
+25fb a donde salta la escalera en las demas filas
+25fe la pila, que hace de puntero
+3a2a el signo, o la fila de la tabla de records
+3b61 la pila, que hace de puntero
+3b71 donde estan los dibujos de las letras
+3b75 donde se escribe: X, o el byte bajo
+3b76 donde se escribe: Y, o el byte alto
+3ba6 el color de las letras
+3d10 a que lado de la pantalla cae
+3d1a la anchura del coche, para sus colores
+3f4a la vista del coche que toca
+3f4b la fraccion de vuelta de las ruedas
+3f4c que mitad del dibujo de las ruedas toca
+3862 cuantos rivales han salido
+4038 el record de puntos
+403a el record de puntos, las cifras altas
+403b el mejor tiempo de carrera
+4042 con que se juega: 0 palanca, 1 teclado
+40b0 cuantas lineas tiene el objeto
+5d00 el punto donde acaba la pancarta, en el and
+5d46 cuantos bytes enteros tiene la pancarta
+5d65 cuantos bytes enteros tiene la pancarta
+5ec7 que rutina pinta este poste
+5f4d que rutina pinta este poste
+3319 el salto de la escalera de en medio
+32d1 el salto de la escalera de la izquierda
+3359 el byte bajo de la mascara de la derecha
+3367 el salto de la escalera de la derecha
+3400 la pila, que hace de puntero
+3535 la pila, que hace de puntero
+353c que se hace en cada paso del trazado
+3523 que se hace en cada paso del trazado
+3634 la pila, que hace de puntero
+3656 la pila, que hace de puntero
+367f la pila, que hace de puntero
+36af la pila, que hace de puntero
+36e6 la pila, que hace de puntero
+3722 la pila, que hace de puntero
+3777 la pila, que hace de puntero
+379d la pila, que hace de puntero
+3812 la pila, que hace de puntero
+436e la pila, que hace de puntero
+4321 la mascara del bit que se apaga
+8f1d por donde va el texto que corre
+8f1f cuantos puntos ha corrido el texto
+8f20 lo que espera el texto que corre
+8f21 el boton de cambio, como estaba antes
+8f22 cuanto le queda al rotulo de la prorroga
+8f23 el coche va dibujado al reves
+8f24 se esta girando el volante
+8f25 0xFF: el coche esta dando vueltas
+8f26 cuenta hasta el dibujo siguiente del trompo
+8f27 que dibujo del trompo toca
+8f28 los puntos del dibujo del trompo
+8f2a donde se pinta el trompo
+8f2c la anchura del trompo
+8f2d las lineas del trompo
+8f2e 0xFF: vuelve solo al centro tras un choque
+8f2f la semilla del azar
+8f31 el tiempo que queda: segundos
+8f32 el tiempo que queda: decimas, en la mitad alta
+8f33 0xFF: el texto ha dado la vuelta, toca ensenar los records
+8f34 cuantos rivales hay a la vista
+8f35 por donde van los objetos de la izquierda
+8f37 por donde van los objetos de la derecha
+8f39 lo que queda del objeto de la izquierda
+8f3a lo que queda del objeto de la derecha
+8f3b 0xFF: carrera acabada
+8f3c hacia donde se mueve la palanca del cambio
+8f3d la palanca del cambio, de 0 (corta) a 4 (larga)
+8f3e los rivales se apartan mientras no sea cero
+8f3f vueltas dadas
+8f40 el tiempo total de la carrera
+8f46 la velocidad maxima en marcha corta
+8f47 la velocidad maxima en marcha larga
+8f48 cuenta de 0 a 4: la que hace 0 no corre el reloj
+8f49 casillas del mapa que faltan por pintar
+8f4a casillas del mapa en esta vuelta
+8f4b el coche pisa la hierba
+8f4c el volante, con su fraccion
+8f4d el volante: de -12 a 12
+8f4e lo que se han corrido las montanias de lado
+af73 los que salen a celebrarlo
+b099 imagenes que faltan para la nota siguiente
+b0a5 el periodo del ruido
+b0c6 cada cuantas imagenes hay nota
+b0f2 el periodo del ruido que sale
+b33e el transporte de toda la musica
+b3e7 el mezclador que toca
+b41c periodo del canal A
+b41e periodo del canal B
+b420 periodo del canal C
+b422 periodo del ruido
+b423 el mezclador
+b424 volumen del canal A
+b425 volumen del canal B
+b426 volumen del canal C
+b429 periodo del efecto en el canal A
+b42d periodo del efecto en el canal C
+b42f ruido del efecto
+b430 mezclador del efecto
+b431 volumen del efecto en A
+b433 volumen del efecto en C
+b638 hay musica
+b639 hay efecto
+b7ae repeticiones del efecto
+b7af lo que dura un tramo del efecto
+b7b0 periodo de partida en A
+b7b1 periodo de partida en A, byte alto
+b7b2 periodo de partida en C
+b7b4 periodo de la envolvente
+b7b5 el mezclador del efecto
+b7b6 cuanto cambia el periodo en A
+b7b8 cuanto cambia el periodo en C
+b7ba hacia donde cambia el de A
+b7bb hacia donde cambia el de C
+b7bc tramos que quedan
+b7bd si el tramo siguiente empieza en un tono al azar
+b7be la forma de la envolvente
+b7bf lo que queda del tramo
+b7dc el numero al azar del sonido
+b7df el numero al azar del sonido, el ultimo byte
+e540 la lista de rivales a la vista, el mas lejano primero
+e840 la linea del suelo en cada distancia
+e841 la linea del suelo en el tramo de delante
+e855 la linea del horizonte
+e860 el centro de la carretera en cada distancia
+e878 el tope de las lineas
+e879 hasta que linea tapan las cuestas
+e88e la altura del horizonte
+e88f lo que ha subido o bajado el horizonte
+e8b9 el borde izquierdo de la carretera, de lejos a cerca
+e8bb el borde derecho en cada distancia
+e891 el borde izquierdo en cada distancia
+e8e5 por donde va el coche dentro del tramo
+e8e6 en que tramo va el coche
+e8e8 1 si acaba de entrar en otro tramo
+e8e9 lo que queda de esta curva
+e8ea lo que queda de esta cuesta
+e8eb la velocidad
+e8ec la fraccion del sitio a lo ancho
+e8ed el sitio a lo ancho: 0xF0 es el centro
+e8ee el sitio a lo ancho, byte alto
+e8ef donde esta en la VRAM la linea de color del horizonte
+e8f1 los puntos
+e8f3 los puntos, las cifras altas
+e8f4 la distancia, o casillas pintadas en el mapa
+e8f6 el tiempo de esta vuelta: decimas
+e8f7 el tiempo de esta vuelta: segundos
+e8f8 el tiempo de esta vuelta: centenas de segundo
+e8f9 por donde van las curvas
+e8fb por donde van las cuestas
+e8fd lo que han subido o bajado las montanias
+e8ff puertas de control pasadas
+ea16 los rivales, 24 fichas de 32 bytes

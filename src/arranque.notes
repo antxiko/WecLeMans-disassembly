@@ -1,0 +1,8 @@
+# Generado por tools/anota.py a partir de src/arranque.mano. No se edita.
+L 0xF000 ultimo_trozo Copia lo que falta del juego y entra
+D 0xF00E 0xF0A4 relleno Restos: ceros y 0xFF en bloques de 16
+C 0xf000 lo que viene detras del cargador
+C 0xf003 a 0x8000: por delante de donde esta, asi que se puede copiar hacia arriba
+C 0xf006 18 KB, hasta 0xC7FF
+C 0xf009 lo copia
+C 0xf00b la entrada del juego

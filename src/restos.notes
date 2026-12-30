@@ -1,0 +1,2 @@
+# Generado por tools/anota.py a partir de src/restos.mano. No se edita.
+D 0xD25D 0xD301 bits_al_reves_repetidos Un trozo de la tabla que da la vuelta a los bits, la misma de 0xC010 del juego. No se copia a ningun sitio

@@ -1,0 +1,4 @@
+# el arranque: lo escrito a mano
+L 0xF000 ultimo_trozo Copia lo que falta del juego y entra
+= 0xF000 lo que viene detras del cargador|a 0x8000: por delante de donde esta, asi que se puede copiar hacia arriba|18 KB, hasta 0xC7FF||la entrada del juego
+D 0xF00E 0xF0A4 relleno Restos: ceros y 0xFF en bloques de 16

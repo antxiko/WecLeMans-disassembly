@@ -1,0 +1,16 @@
+# el cargador 1: lo escrito a mano
+L 0x9200 carga Busca RAM para 0x0000-0x7FFF, copia su trozo y vuelve al BASIC
+= 0x9200 fuera la BIOS: sin interrupciones|las ranuras que hay ahora|para volver a ponerlas, en el ld a de 0x9250|una copia que no se usa|las paginas 2 y 3, donde esta el BASIC, no se tocan||empieza en la ranura 0|una direccion de la pagina 0
+L 0x920E busca_pagina_0 Prueba ranura a ranura
+= 0x920E la siguiente||pone esa ranura en la pagina 0|lee|suma uno|ha cambiado?|lo deja como estaba|si no ha cambiado es ROM, o no hay nada: otra
+= 0x9218 y ahora la pagina 1|la ranura que ya ha salido para la 0|la prueba tal cual
+L 0x921E busca_pagina_1 Lo mismo con los bits de la pagina 1
+= 0x921E |||||||||
+= 0x922A las dos ranuras encontradas|en el ld a de 0x9257: asi las pone 0x9256
+= 0x922E |lo que viene detras de este cargador|a 0x0000-0x3FFF|16 KB|lo copia
+= 0x923C vuelve la BIOS||sigue el programa en BASIC, que carga lo siguiente
+D 0x9241 0x924F copia_suelta Codigo por el que no se pasa en este trozo: copiaria 256 bytes de 0xD25D a 0xF000 y saltaria alli
+L 0x924F ranuras_del_basic Pone las ranuras que habia, con la BIOS
+= 0x924F |el numero lo ha escrito 0x9203||
+L 0x9256 ranuras_del_juego Pone la RAM en las paginas 0 y 1
+= 0x9256 |el numero lo ha escrito 0x922B||

@@ -1,0 +1,25 @@
+0x0038  # la interrupcion del Z80, en modo 1
+0x003B  # la entrada: el tercer cargador salta aqui
+0x2079  # lee_teclas: la direccion esta en la tabla de 0x095D, que se escribe en el jp de 0x2046
+0x25BC  # la escalera del jp de 0x25B9, que se escribe solo
+0x32D2  # la escalera del jr de 0x32D0, que se escribe solo
+0x331A  # la escalera del jr de 0x3318, que se escribe solo
+0x3369  # la escalera del jr de 0x3366, que se escribe solo
+0xB222  # orden 0x80 de la musica, por la tabla de 0xB183
+0xB20B  # orden 0x81 de la musica, por la tabla de 0xB183
+0xB210  # orden 0x82 de la musica, por la tabla de 0xB183
+0xB216  # orden 0x83 de la musica, por la tabla de 0xB183
+0xB1D5  # orden 0x84 de la musica, por la tabla de 0xB183
+0xB205  # orden 0x85 de la musica, por la tabla de 0xB183
+0xB201  # orden 0x86 de la musica, por la tabla de 0xB183
+0xB199  # orden 0x87 de la musica, por la tabla de 0xB183
+0xB1F2  # orden 0x88 de la musica, por la tabla de 0xB183
+0xB1EB  # orden 0x89 de la musica, por la tabla de 0xB183
+0xB1B1  # orden 0x8A de la musica, por la tabla de 0xB183
+0xB19C  # orden 0x8B de la musica, por la tabla de 0xB183
+0xB1C5  # orden 0x8C de la musica, por la tabla de 0xB183
+0xB21C  # orden 0x8D de la musica, por la tabla de 0xB183
+0xB195  # orden 0x8E de la musica, por la tabla de 0xB183
+0xB22B  # orden 0x8F de la musica, por la tabla de 0xB183
+0xB231  # orden 0x90 de la musica, por la tabla de 0xB183
+0xB237  # orden 0x91 de la musica, por la tabla de 0xB183
